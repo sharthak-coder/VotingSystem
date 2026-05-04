@@ -1,0 +1,35 @@
+[2026-04-26 01:42:03] Default admin account created.
+[2026-04-26 01:42:03] Voter registered: Sharthak
+[2026-04-26 01:42:15] Login: voter 'Sharthak'
+[2026-04-26 01:42:24] Login: voter 'Sharthak'
+[2026-04-26 01:44:38] Login: admin 'admin'
+[2026-04-26 01:50:51] Login: admin 'admin'
+[2026-04-26 01:51:28] Election created by admin 'admin001': Tamil Nadu Election
+[2026-04-26 01:51:42] Election 'elec_1777148488_41' status set to 'active' by 'admin001'
+[2026-04-26 01:52:28] Voter registered: abhinav
+[2026-04-26 01:52:42] Login: voter 'abhinav'
+[2026-04-26 01:54:02] Candidate 'BJP' added to election 'elec_1777148488_41' by 'admin001'
+[2026-04-26 01:54:36] Candidate 'Congress' added to election 'elec_1777148488_41' by 'admin001'
+[2026-04-26 01:55:07] Candidate 'BSP' added to election 'elec_1777148488_41' by 'admin001'
+[2026-04-26 01:55:23] Login: voter 'abhinav'
+[2026-04-26 01:55:32] Vote cast by 'voter_1777148548_41' in election 'elec_1777148488_41' for 'cand_1777148707_41'
+[2026-04-26 01:55:41] Election 'elec_1777148488_41' status set to 'active' by 'admin001'
+[2026-04-26 01:56:07] Login: voter 'abhinav'
+[2026-04-26 02:53:03] Login: voter 'abhinav'
+[2026-04-26 02:53:30] Login: admin 'admin'
+[2026-04-26 03:38:14] Login: voter 'abhinav'
+[2026-04-26 03:58:08] Login: voter 'abhinav'
+[2026-04-26 03:59:02] Voter registered: sharthak
+[2026-04-26 03:59:15] Login: voter 'sharthak'
+[2026-04-26 03:59:27] Vote cast by 'voter_1777156142_41' in election 'elec_1777148488_41' for 'cand_1777148707_41'
+[2026-04-26 22:20:07] Login: admin 'admin'
+[2026-04-26 22:21:21] Voter registered: Soni
+[2026-04-26 22:21:35] Login: voter 'Soni'
+[2026-04-26 22:28:31] Vote cast by 'voter_1777222281_41' in election 'elec_1777148488_41' for 'cand_1777148642_41'
+[2026-04-26 22:28:44] Login: admin 'admin'
+[2026-05-01 00:39:09] Login: voter 'abhinav'
+[2026-05-04 11:01:41] Login: admin 'admin'
+[2026-05-04 11:02:41] Voter registered: ravi
+[2026-05-04 11:02:49] Login: voter 'ravi'
+[2026-05-04 11:02:58] Vote cast by 'voter_1777872761_41' in election 'elec_1777148488_41' for 'cand_1777148707_41'
+[2026-05-04 11:03:12] Login: admin 'admin'

@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VoteSecure — Online Voting System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── DESIGN TOKENS ────────────────────────────────────── */
+:root {
+  --ink:     #0a0a12;
+  --paper:   #f5f4ef;
+  --accent:  #2d5be3;
+  --accent2: #e33d2d;
+  --gold:    #c9a227;
+  --surface: #ffffff;
+  --border:  #e0dfd8;
+  --muted:   #8a897f;
+  --green:   #1a7f4b;
+  --radius:  12px;
+  --shadow:  0 4px 24px rgba(0,0,0,0.08);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── TYPOGRAPHY ───────────────────────────────────────── */
+h1,h2,h3,h4 { font-family:'Syne',sans-serif; }
+
+/* ── LAYOUT ───────────────────────────────────────────── */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ── NAV ─────────────────────────────────────────────── */
+nav {
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 60px;
+  position: sticky; top:0; z-index:100;
+}
+.nav-brand {
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:1.2rem;
+  letter-spacing:-0.5px;
+  display:flex; align-items:center; gap:8px;
+}
+.nav-brand span { color: var(--gold); }
+.nav-actions { display:flex; gap:12px; align-items:center; }
+.nav-user {
+  font-size:0.85rem;
+  color: #aaa;
+  display:flex; align-items:center; gap:8px;
+}
+.badge {
+  padding:2px 10px;
+  border-radius:99px;
+  font-size:0.7rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.badge-voter { background: #1a7f4b22; color: var(--green); }
+.badge-admin { background: #c9a22722; color: var(--gold); }
+
+/* ── BUTTONS ─────────────────────────────────────────── */
+.btn {
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+  display: inline-flex; align-items:center; gap:6px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1e44c2; }
+.btn-danger  { background: var(--accent2); color: #fff; }
+.btn-danger:hover { background: #c02c1d; }
+.btn-ghost   { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+.btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+.btn-outline-white { background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,0.3); }
+.btn-outline-white:hover { background:rgba(255,255,255,0.1); }
+.btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+/* ── AUTH PAGE ───────────────────────────────────────── */
+#page-auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.auth-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 30% 50%, #1a2a6c 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, #2d1a6c 0%, transparent 50%);
+}
+.auth-grid {
+  position:absolute; inset:0;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.auth-card {
+  position: relative;
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 2.5rem;
+  width: 420px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+}
+.auth-logo {
+  text-align:center;
+  margin-bottom: 1.5rem;
+}
+.auth-logo h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.auth-logo h1 span { color: var(--accent); }
+.auth-logo p { font-size:0.85rem; color: var(--muted); margin-top:4px; }
+.auth-tabs {
+  display: flex;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 1.5rem;
+}
+.auth-tab {
+  flex:1;
+  padding: 8px;
+  text-align:center;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:0.85rem;
+  font-weight:500;
+  transition:all 0.2s;
+  color: var(--muted);
+}
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  font-weight:600;
+}
+.form-group { margin-bottom:1rem; }
+.form-group label {
+  display:block;
+  font-size:0.8rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color: var(--muted);
+  margin-bottom:6px;
+}
+.form-group input {
+  width:100%;
+  padding:10px 14px;
+  border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  font-family:'DM Sans',sans-serif;
+  font-size:0.95rem;
+  transition:border-color 0.15s;
+  background: var(--surface);
+}
+.form-group input:focus {
+  outline:none;
+  border-color: var(--accent);
+}
+.error-msg {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  display:none;
+}
+.admin-hint {
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size:0.78rem;
+  color: var(--muted);
+  margin-top:1rem;
+  text-align:center;
+}
+.admin-hint strong { color: var(--ink); }
+
+/* ── MAIN LAYOUT ─────────────────────────────────────── */
+.main-layout {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+.page-header {
+  margin-bottom: 2rem;
+}
+.page-header h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.page-header p { color: var(--muted); margin-top:4px; font-size:0.9rem; }
+
+/* ── CARDS ───────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px,1fr));
+  gap: 1.5rem;
+}
+
+/* ── ELECTION CARD ───────────────────────────────────── */
+.election-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.election-card:hover { transform:translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.election-card-header {
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, var(--ink), #1a2a6c);
+  color: #fff;
+  position: relative;
+}
+.election-card-header h3 {
+  font-size:1rem;
+  font-weight:700;
+  margin-bottom:4px;
+}
+.election-card-header p { font-size:0.8rem; opacity:0.7; }
+.status-pill {
+  position:absolute; top:1rem; right:1rem;
+  padding:3px 10px;
+  border-radius:99px;
+  font-size:0.7rem;
+  font-weight:600;
+  text-transform:uppercase;
+}
+.status-active  { background:#dcfce7; color:#166534; }
+.status-upcoming{ background:#fef9c3; color:#854d0e; }
+.status-closed  { background:#f1f5f9; color:#64748b; }
+.election-card-body { padding: 1.25rem 1.5rem; }
+.election-meta {
+  display:flex; gap:1rem;
+  font-size:0.8rem; color:var(--muted);
+  margin-bottom:1rem;
+}
+.election-meta span { display:flex; align-items:center; gap:4px; }
+
+/* ── VOTE PAGE ───────────────────────────────────────── */
+.vote-header {
+  background: linear-gradient(135deg, var(--ink) 0%, #1a2a6c 100%);
+  color: #fff;
+  padding: 2rem;
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.vote-header::before {
+  content:'';
+  position:absolute; top:0; right:0;
+  width:200px; height:200px;
+  background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+}
+.candidates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+  gap:1rem;
+  margin-top:1.5rem;
+}
+.candidate-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align:center;
+}
+.candidate-card:hover { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(45,91,227,0.1); }
+.candidate-card.selected { border-color: var(--accent); background: #eff4ff; }
+.candidate-avatar {
+  width:56px; height:56px;
+  border-radius:50%;
+  background: linear-gradient(135deg, var(--accent), #7b6cf6);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem;
+  margin:0 auto 0.75rem;
+  color:#fff;
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+}
+.candidate-card h4 { font-size:0.95rem; font-weight:700; }
+.candidate-party { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+
+/* ── RESULTS ─────────────────────────────────────────── */
+.result-row {
+  display:flex; align-items:center; gap:1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.result-row:last-child { border-bottom:none; }
+.result-rank {
+  width:28px; height:28px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.75rem; font-weight:700;
+  flex-shrink:0;
+}
+.rank-1 { background: var(--gold); color:#fff; }
+.rank-2 { background: #9ca3af; color:#fff; }
+.rank-3 { background: #b45309; color:#fff; }
+.rank-other { background: var(--paper); color:var(--muted); }
+.result-info { flex:1; }
+.result-name { font-weight:600; font-size:0.9rem; }
+.result-bar-wrap { flex:2; }
+.result-bar {
+  height:8px; border-radius:99px;
+  background: var(--border);
+  overflow:hidden;
+}
+.result-bar-fill {
+  height:100%;
+  border-radius:99px;
+  background: linear-gradient(90deg, var(--accent), #7b6cf6);
+  transition: width 1s ease;
+}
+.result-pct { font-size:0.85rem; font-weight:600; color:var(--accent); min-width:40px; text-align:right; }
+
+/* ── STATS GRID ──────────────────────────────────────── */
+.stats-grid {
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:1rem;
+  margin-bottom:2rem;
+}
+.stat-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+}
+.stat-card .stat-value {
+  font-family:'Syne',sans-serif;
+  font-size:2rem;
+  font-weight:800;
+  letter-spacing:-1px;
+  line-height:1;
+  color: var(--accent);
+}
+.stat-card .stat-label {
+  font-size:0.78rem;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--muted);
+  margin-top:4px;
+  font-weight:600;
+}
+
+/* ── ADMIN TABLE ─────────────────────────────────────── */
+.admin-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.admin-table th {
+  text-align:left;
+  padding:10px 12px;
+  background:var(--paper);
+  font-size:0.75rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.admin-table td {
+  padding:12px 12px;
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+.admin-table tr:last-child td { border-bottom:none; }
+.admin-table tr:hover td { background: #fafaf8; }
+
+/* ── MODAL ───────────────────────────────────────────── */
+.modal-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.5);
+  display:none; align-items:center; justify-content:center;
+  z-index:200; backdrop-filter:blur(4px);
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface);
+  border-radius:20px;
+  padding:2rem;
+  width:460px;
+  max-width:95vw;
+  box-shadow:0 40px 80px rgba(0,0,0,0.25);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+  from { transform:translateY(20px); opacity:0; }
+  to   { transform:translateY(0);    opacity:1; }
+}
+.modal-title { font-size:1.2rem; font-weight:800; margin-bottom:1.25rem; }
+.modal-actions { display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.5rem; }
+
+/* ── AUDIT LOG ───────────────────────────────────────── */
+.audit-log {
+  background: #0a0a12;
+  color: #4ade80;
+  font-family: monospace;
+  font-size: 0.78rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  max-height: 300px;
+  overflow-y: auto;
+  line-height: 1.8;
+}
+
+/* ── TABS ────────────────────────────────────────────── */
+.tabs { display:flex; gap:2px; background:var(--paper); border-radius:10px; padding:4px; margin-bottom:1.5rem; width:fit-content; }
+.tab-btn {
+  padding:8px 16px;
+  border:none;
+  background:transparent;
+  border-radius:8px;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  font-size:0.85rem;
+  font-weight:500;
+  color:var(--muted);
+  transition:all 0.15s;
+}
+.tab-btn.active { background:var(--surface); color:var(--ink); font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+
+/* ── FORM SELECT ─────────────────────────────────────── */
+select {
+  width:100%;
+  padding:10px 14px;
+  border-radius:var(--radius);
+  border:1.5px solid var(--border);
+  font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;
+  background:var(--surface);
+  cursor:pointer;
+}
+select:focus { outline:none; border-color:var(--accent); }
+
+/* ── TOAST ───────────────────────────────────────────── */
+#toast {
+  position:fixed; bottom:2rem; right:2rem;
+  background:var(--ink);
+  color:#fff;
+  padding:12px 20px;
+  border-radius:var(--radius);
+  font-size:0.85rem;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.3s;
+  z-index:999;
+  display:flex; align-items:center; gap:8px;
+  max-width:320px;
+}
+#toast.show { opacity:1; }
+#toast.success { border-left:3px solid var(--green); }
+#toast.error   { border-left:3px solid var(--accent2); }
+
+/* ── VOTED BADGE ─────────────────────────────────────── */
+.voted-notice {
+  background:#dcfce7;
+  color:#166534;
+  padding:10px 16px;
+  border-radius:var(--radius);
+  font-size:0.85rem;
+  display:flex; align-items:center; gap:8px;
+  margin-bottom:1rem;
+}
+
+/* ── LOADING ─────────────────────────────────────────── */
+.loading { display:flex; align-items:center; gap:10px; color:var(--muted); padding:2rem; }
+.spinner {
+  width:20px; height:20px;
+  border:2px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width:768px) {
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .candidates-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────────────── -->
+<nav id="navbar" style="display:none">
+  <div class="nav-brand">🗳️ Vote<span>Secure</span></div>
+  <div class="nav-actions">
+    <div class="nav-user" id="nav-user-info"></div>
+    <button class="btn btn-sm btn-outline-white" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ── AUTH PAGE ─────────────────────────────────────────────── -->
+<div id="page-auth" class="page active">
+  <div class="auth-bg"></div>
+  <div class="auth-grid"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>Vote<span>Secure</span></h1>
+      <p>C++ Powered Online Voting System</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Login</div>
+      <div class="auth-tab" onclick="switchTab('register')">Register</div>
+    </div>
+    <div id="auth-error" class="error-msg"></div>
+
+    <!-- Login Form -->
+    <div id="form-login">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign In →</button>
+      <div class="admin-hint">
+        Admin: <strong>admin</strong> / <strong>admin123</strong> &nbsp;|&nbsp;
+        Register as voter above
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="form-register" style="display:none">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="Choose a username"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Min. 4 characters" onkeydown="if(event.key==='Enter')doRegister()"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── VOTER PAGE ─────────────────────────────────────────────── -->
+<div id="page-voter" class="page">
+  <div class="main-layout">
+    <div class="tabs" id="voter-tabs">
+      <button class="tab-btn active" onclick="voterTab('elections')">🗳️ Elections</button>
+      <button class="tab-btn" onclick="voterTab('results')">📊 Results</button>
+    </div>
+
+    <!-- Elections Tab -->
+    <div id="voter-elections">
+      <div class="page-header">
+        <h2>Active Elections</h2>
+        <p>Select an election below to cast your vote</p>
+      </div>
+      <div id="elections-list" class="card-grid">
+        <div class="loading"><div class="spinner"></div> Loading elections…</div>
+      </div>
+    </div>
+
+    <!-- Vote Tab (shown when election selected) -->
+    <div id="voter-vote" style="display:none">
+      <button class="btn btn-ghost btn-sm" onclick="backToElections()" style="margin-bottom:1rem">← Back</button>
+      <div class="vote-header">
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;margin-bottom:4px">Election</div>
+        <h2 id="vote-election-title" style="font-size:1.5rem;font-weight:800"></h2>
+        <p id="vote-election-desc" style="opacity:0.7;margin-top:4px;font-size:0.9rem"></p>
+      </div>
+      <div id="vote-voted-notice" class="voted-notice" style="display:none">
+        ✅ You have already voted in this election. View results in the Results tab.
+      </div>
+      <div id="candidates-grid" class="candidates-grid"></div>
+      <div id="vote-action" style="margin-top:1.5rem;display:none">
+        <button class="btn btn-primary" onclick="submitVote()">✓ Cast My Vote</button>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">Your vote is final and cannot be changed.</p>
+      </div>
+    </div>
+
+    <!-- Results Tab -->
+    <div id="voter-results" style="display:none">
+      <div class="page-header">
+        <h2>Election Results</h2>
+        <p>Live vote counts for all elections</p>
+      </div>
+      <div id="results-list" class="card-grid">
+        <div class="loading"><div class="spinner"></div> Loading results…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN PAGE ─────────────────────────────────────────────── -->
+<div id="page-admin" class="page">
+  <div class="main-layout">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="adminTab('dashboard')">📊 Dashboard</button>
+      <button class="tab-btn" onclick="adminTab('manage')">⚙️ Manage Elections</button>
+      <button class="tab-btn" onclick="adminTab('audit')">📋 Audit Log</button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="admin-dashboard">
+      <div class="page-header">
+        <h2>Admin Dashboard</h2>
+        <p>Overview of all elections and voting activity</p>
+      </div>
+      <div id="stats-grid" class="stats-grid"></div>
+      <div class="card">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem">All Elections</h3>
+        <div id="admin-elections-table"></div>
+      </div>
+    </div>
+
+    <!-- Manage Tab -->
+    <div id="admin-manage" style="display:none">
+      <div class="page-header">
+        <h2>Manage Elections</h2>
+      </div>
+      <div style="margin-bottom:1.5rem">
+        <button class="btn btn-primary" onclick="openCreateElection()">+ Create Election</button>
+      </div>
+      <div id="manage-elections-list"></div>
+    </div>
+
+    <!-- Audit Tab -->
+    <div id="admin-audit" style="display:none">
+      <div class="page-header">
+        <h2>Audit Log</h2>
+        <p>All system activity logged by the C++ engine</p>
+      </div>
+      <div class="card">
+        <div id="audit-log-content" class="audit-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODALS ─────────────────────────────────────────────────── -->
+
+<!-- Create Election Modal -->
+<div class="modal-overlay" id="modal-create-election">
+  <div class="modal">
+    <div class="modal-title">➕ Create New Election</div>
+    <div class="form-group">
+      <label>Election Title</label>
+      <input type="text" id="new-election-title" placeholder="e.g. Student Council 2025"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="new-election-desc" placeholder="Brief description…"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-create-election')">Cancel</button>
+      <button class="btn btn-primary" onclick="createElection()">Create →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Candidate Modal -->
+<div class="modal-overlay" id="modal-add-candidate">
+  <div class="modal">
+    <div class="modal-title">👤 Add Candidate</div>
+    <input type="hidden" id="add-cand-election-id"/>
+    <div class="form-group">
+      <label>Candidate Name</label>
+      <input type="text" id="add-cand-name" placeholder="Full name"/>
+    </div>
+    <div class="form-group">
+      <label>Party / Affiliation</label>
+      <input type="text" id="add-cand-party" placeholder="e.g. Progressive Party"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-candidate')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCandidate()">Add Candidate</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Vote Modal -->
+<div class="modal-overlay" id="modal-confirm-vote">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem">🗳️</div>
+    <div class="modal-title" style="justify-content:center">Confirm Your Vote</div>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">You are voting for:</p>
+    <p id="confirm-candidate-name" style="font-size:1.2rem;font-weight:700;margin-bottom:0.5rem"></p>
+    <p id="confirm-candidate-party" style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem"></p>
+    <p style="font-size:0.8rem;color:var(--accent2)">⚠️ This action cannot be undone.</p>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn btn-ghost" onclick="closeModal('modal-confirm-vote')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmVote()">✓ Confirm Vote</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ───────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── SCRIPTS ─────────────────────────────────────────────────── -->
+<script>
+// ── STATE ────────────────────────────────────────────────────
+const API = ''; // relative to server root
+let currentUser = null;
+let selectedElection = null;
+let selectedCandidate = null;
+let adminCurrentTab = 'dashboard';
+
+// ── UTILS ─────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = (type==='success'?'✓ ':'✕ ') + msg;
+  el.className = `show ${type}`;
+  setTimeout(()=> el.classList.remove('show'), 3000);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  return r.json();
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=> t.classList.toggle('active', (tab==='login'?i===0:i===1)));
+  document.getElementById('form-login').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('form-register').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  if (!username || !password) return showAuthError('Please enter username and password.');
+  const r = await api('/api/login','POST',{username,password});
+  if (!r.success) return showAuthError(r.error);
+  currentUser = r;
+  onLoginSuccess();
+}
+
+async function doRegister() {
+  const username = document.getElementById('reg-user').value.trim();
+  const password = document.getElementById('reg-pass').value;
+  if (!username || !password) return showAuthError('Please fill all fields.');
+  const r = await api('/api/register','POST',{username,password});
+  if (!r.success) return showAuthError(r.error);
+  toast('Account created! Please log in.');
+  switchTab('login');
+  document.getElementById('login-user').value = username;
+}
+
+function onLoginSuccess() {
+  document.getElementById('navbar').style.display = 'flex';
+  document.getElementById('nav-user-info').innerHTML =
+    `<span>${currentUser.username}</span>
+     <span class="badge badge-${currentUser.role}">${currentUser.role}</span>`;
+  if (currentUser.role === 'admin') {
+    showPage('page-admin');
+    loadAdminDashboard();
+  } else {
+    showPage('page-voter');
+    loadElections();
+  }
+}
+
+function logout() {
+  currentUser = null;
+  selectedElection = null;
+  selectedCandidate = null;
+  document.getElementById('navbar').style.display = 'none';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  showPage('page-auth');
+  toast('Logged out successfully.');
+}
+
+// ── VOTER: ELECTIONS ──────────────────────────────────────────
+function voterTab(tab) {
+  document.querySelectorAll('#voter-tabs .tab-btn').forEach((b,i)=> b.classList.toggle('active',
+    (tab==='elections'?i===0:i===1)));
+  document.getElementById('voter-elections').style.display = tab==='elections'?'':'none';
+  document.getElementById('voter-vote').style.display      = 'none';
+  document.getElementById('voter-results').style.display   = tab==='results'?'':'none';
+  if (tab==='results') loadResults();
+}
+
+async function loadElections() {
+  const container = document.getElementById('elections-list');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  const r = await api('/api/elections');
+  if (!r.success || !r.elections.length) {
+    container.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem">No elections available yet.</div>';
+    return;
+  }
+  container.innerHTML = r.elections.map(e => `
+    <div class="election-card" onclick="openElection('${e.id}')">
+      <div class="election-card-header">
+        <h3>${e.title}</h3>
+        <p>${e.description || 'No description'}</p>
+        <div class="status-pill status-${e.status}">${e.status}</div>
+      </div>
+      <div class="election-card-body">
+        <div class="election-meta">
+          <span>👥 ${e.candidateCount} candidates</span>
+          <span>🗳️ ${e.totalVotes} votes</span>
+        </div>
+        <button class="btn btn-primary btn-sm" ${e.status!=='active'?'disabled':''}>
+          ${e.status==='active'?'Cast Vote':'View Only'}
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+async function openElection(id) {
+  const r = await api(`/api/elections/${id}`);
+  if (!r.success) return toast(r.error, 'error');
+  selectedElection = r.election;
+  selectedCandidate = null;
+
+  document.getElementById('vote-election-title').textContent = r.election.title;
+  document.getElementById('vote-election-desc').textContent  = r.election.description;
+  document.getElementById('voter-elections').style.display   = 'none';
+  document.getElementById('voter-vote').style.display        = '';
+
+  const voted = await api(`/api/elections/${id}/voted/${currentUser.userId}`);
+  const hasVoted = voted.voted;
+
+  document.getElementById('vote-voted-notice').style.display = hasVoted ? '' : 'none';
+  document.getElementById('vote-action').style.display = 'none';
+
+  const grid = document.getElementById('candidates-grid');
+  grid.innerHTML = r.election.candidates.map(c => `
+    <div class="candidate-card" id="cand-${c.id}" onclick="${hasVoted?'':`selectCandidate('${c.id}','${c.name}','${c.party}')`}">
+      <div class="candidate-avatar">${c.name[0]}</div>
+      <h4>${c.name}</h4>
+      <div class="candidate-party">${c.party}</div>
+    </div>`).join('') || '<p style="color:var(--muted)">No candidates added yet.</p>';
+}
+
+function backToElections() {
+  document.getElementById('voter-vote').style.display = 'none';
+  document.getElementById('voter-elections').style.display = '';
+}
+
+function selectCandidate(id, name, party) {
+  if (selectedElection.status !== 'active') return;
+  selectedCandidate = {id, name, party};
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`cand-${id}`).classList.add('selected');
+  document.getElementById('vote-action').style.display = '';
+}
+
+function submitVote() {
+  if (!selectedCandidate) return toast('Please select a candidate.', 'error');
+  document.getElementById('confirm-candidate-name').textContent  = selectedCandidate.name;
+  document.getElementById('confirm-candidate-party').textContent = selectedCandidate.party;
+  openModal('modal-confirm-vote');
+}
+
+async function confirmVote() {
+  closeModal('modal-confirm-vote');
+  const r = await api('/api/vote','POST',{
+    voterId: currentUser.userId,
+    electionId: selectedElection.id,
+    candidateId: selectedCandidate.id
+  });
+  if (r.success) {
+    toast('Vote cast successfully! 🎉');
+    document.getElementById('vote-voted-notice').style.display = '';
+    document.getElementById('vote-action').style.display = 'none';
+    document.querySelectorAll('.candidate-card').forEach(c => {
+      c.style.cursor = 'default';
+      c.onclick = null;
+    });
+  } else {
+    toast(r.error, 'error');
+  }
+}
+
+// ── VOTER: RESULTS ────────────────────────────────────────────
+async function loadResults() {
+  const container = document.getElementById('results-list');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div> Loading…</div>';
+  const elections = await api('/api/elections');
+  if (!elections.success || !elections.elections.length) {
+    container.innerHTML = '<p style="color:var(--muted)">No elections yet.</p>';
+    return;
+  }
+  const cards = await Promise.all(elections.elections.map(e => api(`/api/elections/${e.id}/results`)));
+  container.innerHTML = cards.map((r,i) => {
+    if (!r.success) return '';
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+        <div>
+          <h3 style="font-size:1rem;font-weight:700">${r.title}</h3>
+          <span class="status-pill status-${r.status}" style="position:static;display:inline-block;margin-top:4px">${r.status}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:1.5rem;font-weight:800;font-family:Syne,sans-serif;color:var(--accent)">${r.totalVotes}</div>
+          <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Total Votes</div>
+        </div>
+      </div>
+      ${r.results.map((res,j) => `
+        <div class="result-row">
+          <div class="result-rank ${j===0?'rank-1':j===1?'rank-2':j===2?'rank-3':'rank-other'}">${j+1}</div>
+          <div class="result-info">
+            <div class="result-name">${res.name}</div>
+          </div>
+          <div class="result-bar-wrap">
+            <div class="result-bar">
+              <div class="result-bar-fill" style="width:${res.percentage}%"></div>
+            </div>
+          </div>
+          <div class="result-pct">${res.votes} <span style="color:var(--muted);font-size:0.7rem">(${res.percentage}%)</span></div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ── ADMIN: TABS ───────────────────────────────────────────────
+function adminTab(tab) {
+  adminCurrentTab = tab;
+  document.querySelectorAll('#page-admin .tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', ['dashboard','manage','audit'][i]===tab));
+  document.getElementById('admin-dashboard').style.display = tab==='dashboard'?'':'none';
+  document.getElementById('admin-manage').style.display    = tab==='manage'?'':'none';
+  document.getElementById('admin-audit').style.display     = tab==='audit'?'':'none';
+  if (tab==='dashboard') loadAdminDashboard();
+  if (tab==='manage')    loadManageElections();
+  if (tab==='audit')     loadAuditLog();
+}
+
+async function loadAdminDashboard() {
+  const r = await api('/api/admin/dashboard');
+  if (!r.totalElections && r.totalElections !== 0) return;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${r.totalElections}</div><div class="stat-label">Total Elections</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--green)">${r.activeElections}</div><div class="stat-label">Active Now</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--gold)">${r.totalVoters}</div><div class="stat-label">Registered Voters</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--accent2)">${r.totalVotesCast}</div><div class="stat-label">Votes Cast</div></div>`;
+
+  const rows = (r.elections||[]).map(e => `
+    <tr>
+      <td><strong>${e.title}</strong></td>
+      <td><span class="status-pill status-${e.status}">${e.status}</span></td>
+      <td>${e.candidateCount}</td>
+      <td>${e.totalVotes}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="quickStatus('${e.id}','active')">▶ Start</button>
+        <button class="btn btn-ghost btn-sm" onclick="quickStatus('${e.id}','closed')">⏹ Close</button>
+      </td>
+    </tr>`).join('');
+
+  document.getElementById('admin-elections-table').innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Election</th><th>Status</th><th>Candidates</th><th>Votes</th><th>Actions</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">No elections yet.</td></tr>'}</tbody>
+    </table>`;
+}
+
+async function quickStatus(id, status) {
+  const r = await api(`/api/admin/elections/${id}/status`, 'PATCH', {adminId: currentUser.userId, status});
+  toast(r.success ? `Election set to ${status}` : r.error, r.success ? 'success' : 'error');
+  loadAdminDashboard();
+}
+
+async function loadManageElections() {
+  const r = await api('/api/elections');
+  const el = document.getElementById('manage-elections-list');
+  if (!r.success || !r.elections.length) {
+    el.innerHTML = '<p style="color:var(--muted)">No elections. Create one above.</p>';
+    return;
+  }
+
+  el.innerHTML = await Promise.all(r.elections.map(async e => {
+    const detail = await api(`/api/elections/${e.id}`);
+    const candidates = detail.success ? detail.election.candidates : [];
+    return `<div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <div>
+          <h3 style="font-size:1rem;font-weight:700">${e.title}</h3>
+          <span class="status-pill status-${e.status}" style="position:static;display:inline-block;margin-top:4px">${e.status}</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="quickStatus('${e.id}','upcoming')">Upcoming</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickStatus2('${e.id}','active')">▶ Activate</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickStatus2('${e.id}','closed')">⏹ Close</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddCandidate('${e.id}')">+ Candidate</button>
+        </div>
+      </div>
+      <table class="admin-table">
+        <thead><tr><th>Candidate</th><th>Party</th><th>Remove</th></tr></thead>
+        <tbody>
+          ${candidates.length ? candidates.map(c => `
+            <tr>
+              <td>${c.name}</td>
+              <td>${c.party}</td>
+              <td><button class="btn btn-danger btn-sm" onclick="removeCandidate('${e.id}','${c.id}')">✕</button></td>
+            </tr>`).join('') : '<tr><td colspan="3" style="color:var(--muted);text-align:center">No candidates yet.</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+  })).then(arr => arr.join(''));
+}
+
+async function quickStatus2(id, status) {
+  const r = await api(`/api/admin/elections/${id}/status`, 'PATCH', {adminId: currentUser.userId, status});
+  toast(r.success ? `Election set to ${status}` : r.error, r.success ? 'success' : 'error');
+  loadManageElections();
+}
+
+// ── ADMIN: CREATE ELECTION ────────────────────────────────────
+function openCreateElection() { openModal('modal-create-election'); }
+
+async function createElection() {
+  const title = document.getElementById('new-election-title').value.trim();
+  const desc  = document.getElementById('new-election-desc').value.trim();
+  if (!title) return toast('Title is required.', 'error');
+  const r = await api('/api/admin/elections','POST',{adminId:currentUser.userId,title,description:desc});
+  closeModal('modal-create-election');
+  toast(r.success ? 'Election created!' : r.error, r.success ? 'success' : 'error');
+  document.getElementById('new-election-title').value = '';
+  document.getElementById('new-election-desc').value  = '';
+  if (adminCurrentTab === 'manage') loadManageElections();
+  else loadAdminDashboard();
+}
+
+// ── ADMIN: CANDIDATES ─────────────────────────────────────────
+function openAddCandidate(electionId) {
+  document.getElementById('add-cand-election-id').value = electionId;
+  document.getElementById('add-cand-name').value = '';
+  document.getElementById('add-cand-party').value = '';
+  openModal('modal-add-candidate');
+}
+
+async function addCandidate() {
+  const eid   = document.getElementById('add-cand-election-id').value;
+  const name  = document.getElementById('add-cand-name').value.trim();
+  const party = document.getElementById('add-cand-party').value.trim();
+  if (!name) return toast('Candidate name required.','error');
+  const r = await api(`/api/admin/elections/${eid}/candidates`,'POST',
+                      {adminId:currentUser.userId,name,party:party||'Independent'});
+  closeModal('modal-add-candidate');
+  toast(r.success ? 'Candidate added!' : r.error, r.success?'success':'error');
+  loadManageElections();
+}
+
+async function removeCandidate(electionId, cid) {
+  if (!confirm('Remove this candidate?')) return;
+  const r = await api(`/api/admin/elections/${electionId}/candidates/${cid}`,'DELETE',
+                      {adminId:currentUser.userId});
+  toast(r.success ? 'Candidate removed.' : r.error, r.success?'success':'error');
+  loadManageElections();
+}
+
+// ── ADMIN: AUDIT LOG ──────────────────────────────────────────
+async function loadAuditLog() {
+  const r = await api('/api/admin/audit');
+  const el = document.getElementById('audit-log-content');
+  el.innerHTML = r.success && r.log.length
+    ? r.log.map(e => `<div>${e}</div>`).join('')
+    : '<div style="color:#666">No log entries yet.</div>';
+  el.scrollTop = el.scrollHeight;
+}
+</script>
+</body>
+</html>

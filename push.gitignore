@@ -1,0 +1,9 @@
+node_modules/
+voting_system.exe
+terminal_voting.exe
+voting_system
+terminal_voting
+data/
+*.dat
+*.log
+.env
